@@ -23,7 +23,7 @@ from sklearn.impute import SimpleImputer
 
 
 from sklearn.model_selection import KFold, GridSearchCV
-from sklearn.pipeline      import make_pipeline
+from sklearn.pipeline import make_pipeline
 from sklearn.pipeline import Pipeline
 
 
@@ -47,7 +47,6 @@ def binned_scores(num_bins):
 
 
 train = pd.read_csv("CA5_Dat200/trainCA5.csv")
-train = train.dropna()
 test = pd.read_csv("CA5_Dat200/testCA5.csv")
 
 
@@ -68,6 +67,17 @@ ranges ={
     "chronic_stress_score": (1, 10)
 }
 
+# the ids are never duplicate, but some rows are exact duplicates, drop those
+train.drop_duplicates(subset=train.columns.drop("id"))
+
+# Instead of dropping rows with NaNs, keep
+# convert values out of range to NaNs as well
+train_clean = train.copy()
+for col, (lo, hi) in ranges.items():
+    train_clean[col] = train_clean[col].where(train_clean[col].between(lo, hi))
+# drop columns where target is NaN
+train = train_clean.dropna(subset=["target"])
+print(len(train))
 
 
 test_clean = test.copy()
@@ -101,7 +111,7 @@ pipe_rf = make_pipeline(preprocessor,
 grid_rf = {"randomforestclassifier__max_depth": [5, 10, 20, None],
             "randomforestclassifier__min_samples_leaf": [1, 5]}
 
-nb = 20
+nb = 20 # Use 20 bins since that gave the best results in notebook
 
 
 results_B, _ = binned_scores(nb)
@@ -119,3 +129,4 @@ submission = pd.DataFrame({"id": test["id"], "target": pred})
 submission.to_csv("submission.csv", index=False)
 
 submission.head()
+
