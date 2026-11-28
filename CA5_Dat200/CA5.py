@@ -77,7 +77,6 @@ for col, (lo, hi) in ranges.items():
     train_clean[col] = train_clean[col].where(train_clean[col].between(lo, hi))
 # drop columns where target is NaN
 train = train_clean.dropna(subset=["target"])
-print(len(train))
 
 
 test_clean = test.copy()
@@ -126,7 +125,7 @@ pred_bins = best_rf.predict(test_clean[X.columns])
 pred = np.clip(bin_mean_full.loc[pred_bins].values, 5, 30)
 
 submission = pd.DataFrame({"id": test["id"], "target": pred})
-submission.to_csv("submission.csv", index=False)
+submission.to_csv("CA5_Dat200/submission.csv", index=False)
 
 submission.head()
 
