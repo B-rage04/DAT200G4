@@ -89,7 +89,12 @@ for col, (lo,hi) in ranges.items():
 categorical_data = ["smoking_status"]
 
 
-X = train.drop(columns=["target", "id"])
+X = train.drop(columns=["target", "id", 
+                        "water_intake_liters", 
+                        "alcohol_drinks_wk", 
+                        "screen_time_recreational_hrs", 
+                        "social_media_hrs"]
+                        )
 y = train["target"]
 
 
