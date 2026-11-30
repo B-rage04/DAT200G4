@@ -68,7 +68,7 @@ ranges ={
 }
 
 # the ids are never duplicate, but some rows are exact duplicates, drop those
-train.drop_duplicates(subset=train.columns.drop("id"))
+train = train.drop_duplicates(subset=train.columns.drop("id"))
 
 # Instead of dropping rows with NaNs, keep
 # convert values out of range to NaNs as well
